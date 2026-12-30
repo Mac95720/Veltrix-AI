@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101b30">
+  <meta name="description" content="VELTRIX AI: análisis de mercados y evaluación verificable de la siguiente vela.">
+  <title>VELTRIX AI</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">V</div>
+      <div><div class="brand-name">VELTRIX <span>AI</span></div><div class="brand-sub">ADVANCED MARKET PREDICTION ENGINE</div></div>
+    </div>
+    <div class="top-status">
+      <span id="connectionDot" class="dot"></span><span id="connectionText">Sin conectar</span>
+      <span class="version-chip" id="versionBadge">v1.0.0</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">CENTRO DE ANÁLISIS</div>
+        <h1>Anticipa. Analiza. Decide.</h1>
+        <p>Estudia el mercado y evalúa cada predicción contra el cierre real de la siguiente vela.</p>
+      </div>
+      <div class="market-pill"><span class="dot live-dot"></span><span id="marketStatus">Esperando datos</span></div>
+    </section>
+
+    <section class="panel controls-panel">
+      <div class="section-head"><div><div class="eyebrow">CONFIGURACIÓN DE MERCADO</div><h2>Selecciona tu activo</h2></div><span class="muted small" id="dataUpdated">Datos aún no consultados</span></div>
+      <div class="control-grid">
+        <label>Activo
+          <select id="assetSelect">
+            <optgroup label="Forex — principales">
+              <option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option>
+              <option value="AUD/USD" selected>AUD/USD</option><option value="USD/CAD">USD/CAD</option><option value="USD/CHF">USD/CHF</option>
+              <option value="NZD/USD">NZD/USD</option><option value="EUR/GBP">EUR/GBP</option><option value="EUR/JPY">EUR/JPY</option><option value="GBP/JPY">GBP/JPY</option>
+            </optgroup>
+            <optgroup label="Forex — otros"><option value="EUR/AUD">EUR/AUD</option><option value="GBP/AUD">GBP/AUD</option><option value="AUD/JPY">AUD/JPY</option><option value="CAD/JPY">CAD/JPY</option><option value="CHF/JPY">CHF/JPY</option><option value="EUR/CHF">EUR/CHF</option>
+            </optgroup>
+            <optgroup label="Acciones (símbolos sujetos a disponibilidad)"><option value="AAPL">AAPL</option><option value="MSFT">MSFT</option><option value="NVDA">NVDA</option><option value="TSLA">TSLA</option><option value="AMZN">AMZN</option>
+            </optgroup>
+            <optgroup label="Índices / ETF (disponibilidad del proveedor)"><option value="SPY">SPY (ETF S&amp;P 500)</option><option value="QQQ">QQQ (ETF Nasdaq 100)</option><option value="DIA">DIA (ETF Dow Jones)</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Temporalidad
+          <select id="intervalSelect"><option value="1min">1 minuto</option><option value="5min">5 minutos</option><option value="15min">15 minutos</option><option value="30min">30 minutos</option><option value="1h">1 hora</option><option value="4h">4 horas</option><option value="1day">Diario</option></select>
+        </label>
+        <label>Latencia de análisis
+          <select id="latencySelect"><option value="0">0 segundos</option><option value="1.5" selected>1,5 segundos</option><option value="2">2 segundos</option></select>
+        </label>
+      </div>
+      <div class="market-meta">
+        <span id="marketType">Mercado regular</span><span id="marketOpenState">Estado: por verificar</span><span id="otcState">OTC: no confirmado</span>
+      </div>
+      <div class="market-note" id="marketNote">Los horarios de acciones e instrumentos especiales dependen de la bolsa y de la información disponible del proveedor.</div>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel chart-panel">
+        <div class="section-head"><div><div class="eyebrow">PRECIO Y ESTRUCTURA</div><h2 id="chartTitle">AUD/USD · 1 minuto</h2></div><span class="live-label"><span class="dot live-dot"></span> DATOS DEL PROVEEDOR</span></div>
+        <div class="chart-wrap"><canvas id="candleChart" aria-label="Gráfico de velas"></canvas><div id="chartEmpty" class="chart-empty">Conecta Twelve Data para cargar las velas.</div></div>
+        <div class="candle-timer">
+          <div><div class="eyebrow">TIEMPO RESTANTE DE LA VELA</div><div class="timer-value" id="countdown">--:--</div></div>
+          <div class="timer-side"><span id="candleProgressText">Esperando sincronización</span><div class="progress"><div id="candleProgress"></div></div></div>
+        </div>
+      </section>
+
+      <section class="panel prediction-panel">
+        <div class="eyebrow">PREDICCIÓN DE LA SIGUIENTE VELA</div>
+        <div class="signal neutral" id="signalBox"><div class="signal-icon" id="signalIcon">—</div><div><div class="signal-word" id="signalWord">SIN ANÁLISIS</div><div class="signal-sub" id="signalSub">Esperando una solicitud</div></div></div>
+        <div class="confidence-row"><span>Índice de consenso del motor</span><strong id="confidence">—</strong></div>
+        <div class="confidence-track"><div id="confidenceBar"></div></div>
+        <div class="prediction-details">
+          <div><span>Activo</span><strong id="predAsset">—</strong></div><div><span>Temporalidad</span><strong id="predInterval">—</strong></div>
+          <div><span>Vela de referencia</span><strong id="referenceCandle">—</strong></div><div><span>Estado</span><strong id="predictionState">Sin predicción</strong></div>
+        </div>
+        <div class="action-buttons">
+          <button id="manualBtn" class="btn btn-primary">ANALIZAR AHORA</button>
+          <button id="autoBtn" class="btn btn-outline">INICIAR ANÁLISIS AUTOMÁTICO</button>
+        </div>
+        <div class="queue-note" id="queueNote">Al iniciar, se esperará al cierre de la vela actual antes de analizar.</div>
+      </section>
+    </section>
+
+    <section class="panel radar-panel">
+      <div class="section-head"><div><div class="eyebrow">ESCÁNER MULTIACTIVO</div><h2>Radar de oportunidades</h2><p class="muted">Ranking actualizado cada 60 segundos. Es una clasificación técnica, no una garantía de acierto.</p></div><div class="radar-clock"><span id="radarCountdown">60 s</span><small>próxima revisión</small></div></div>
+      <div class="radar-controls"><label>Temporalidad del radar<select id="radarInterval"><option value="1min">1 minuto</option><option value="5min">5 minutos</option><option value="15min">15 minutos</option></select></label><button id="radarNowBtn" class="btn btn-small btn-outline">Actualizar radar</button></div>
+      <div id="radarResults" class="radar-list"><div class="empty-state">Conecta Twelve Data para iniciar el radar.</div></div>
+      <div class="market-note">El radar consulta una cesta limitada de activos para respetar los límites de solicitudes de Twelve Data. La selección manual del activo no se modifica automáticamente.</div>
+    </section>
+
+    <section class="panel explanation-panel">
+      <div class="section-head"><div><div class="eyebrow">TRANSPARENCIA DEL MOTOR</div><h2>¿Por qué se tomó esta decisión?</h2></div></div>
+      <div id="explanation" class="explanation-body">Cuando exista una predicción, aquí se mostrarán los factores técnicos que contribuyeron al resultado.</div>
+      <div id="strategyBreakdown" class="strategy-breakdown"></div>
+    </section>
+
+    <section class="stats-grid">
+      <section class="panel stats-panel">
+        <div class="section-head"><div><div class="eyebrow">RESULTADOS VERIFICADOS</div><h2>Estadísticas</h2></div><span class="muted small" id="statsPeriod">Período actual</span></div>
+        <div class="stats-numbers"><div><strong id="wins">0</strong><span>Aciertos</span></div><div><strong id="losses">0</strong><span>Fallos</span></div><div><strong id="dojis">0</strong><span>Dojis</span></div><div><strong id="waits">0</strong><span>Esperar</span></div></div>
+        <div class="accuracy"><span>Efectividad direccional (excluye dojis y esperar)</span><strong id="accuracy">—</strong></div>
+        <div class="muted small" id="statsFoot">Sin predicciones evaluadas todavía.</div>
+        <div class="stats-actions"><button id="resetStatsBtn" class="btn btn-danger-outline btn-small">Reiniciar estadísticas</button></div>
+      </section>
+      <section class="panel history-panel">
+        <div class="section-head"><div><div class="eyebrow">TRAZABILIDAD</div><h2>Últimas predicciones</h2></div></div>
+        <div id="historyList" class="history-list"><div class="empty-state">Todavía no hay predicciones.</div></div>
+      </section>
+    </section>
+
+    <section class="panel api-panel">
+      <div class="section-head"><div><div class="eyebrow">FUENTE DE INFORMACIÓN</div><h2>Conexión Twelve Data</h2><p class="muted">La clave se guarda en este navegador. No la incluyas en archivos públicos.</p></div><span id="apiStatus" class="status-tag">Sin configurar</span></div>
+      <div class="api-form"><label>API Key<input id="apiKeyInput" type="password" autocomplete="off" placeholder="Introduce tu API Key de Twelve Data"></label><div class="api-buttons"><button id="saveApiBtn" class="btn btn-primary">Guardar y probar</button><button id="deleteApiBtn" class="btn btn-danger-outline">Eliminar API Key</button></div></div>
+      <div id="apiMessage" class="market-note">La conexión directa desde GitHub Pages expone la clave a quien inspeccione el navegador. Para uso privado de pruebas, guárdala solo en tu dispositivo; para producción, utiliza un backend propio.</div>
+    </section>
+
+    <section class="panel management-panel">
+      <div class="eyebrow">CONFIGURACIÓN DEL PRODUCTO</div><h2>Gestión de la aplicación</h2>
+      <div class="management-row"><div><strong>Versión instalada</strong><span id="appVersion">1.0.0</span></div><span id="updateStatus" class="muted small">Sin comprobar</span></div>
+      <div class="management-buttons"><button id="installBtn" class="btn btn-primary">Instalar aplicación</button><button id="checkUpdateBtn" class="btn btn-outline">Verificar versión / refrescar</button></div>
+      <div class="management-row uninstall-row"><div><strong>Desinstalar aplicación</strong><span>La eliminación se realiza desde Android o el navegador.</span></div><button id="uninstallHelpBtn" class="btn btn-danger-outline btn-small">Ver instrucciones</button></div>
+      <div id="managementMessage" class="market-note">VELTRIX AI · Análisis informativo para operaciones manuales en demo. No ejecuta órdenes.</div>
+    </section>
+
+    <footer>VELTRIX AI · Herramienta de análisis, no asesoramiento financiero. Las predicciones pueden fallar.</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
